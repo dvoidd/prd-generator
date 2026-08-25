@@ -88,15 +88,15 @@ function toggleAiMode(){
   }
 }
 
-async function call9Router(promptText, endpoint, model, apiKey){
-  const res = await fetch(`${endpoint.replace(/\/+$/,'')}/chat/completions`, {
+async function call9Router(promptText){
+  // Direct internal API call to our integrated server backend
+  const res = await fetch('/api/generate', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
-      ...(apiKey ? {'Authorization': `Bearer ${apiKey}`} : {})
+      'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: model || 'ag/gemini-3.7-flash-high',
+      model: 'ag/gemini-3.7-flash-high',
       messages: [
         {
           role: 'system',
@@ -113,7 +113,7 @@ async function call9Router(promptText, endpoint, model, apiKey){
   
   if(!res.ok){
     const errText = await res.text();
-    throw new Error(`9router Error (${res.status}): ${errText}`);
+    throw new Error(`AI Backend Error (${res.status}): ${errText}`);
   }
   
   const rawText = await res.text();
