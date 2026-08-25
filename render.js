@@ -31,6 +31,12 @@ table.stories td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-a
 .arch-box{flex:1;min-width:180px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
 .arch-box b{display:block;font-size:13.5px;margin-bottom:6px}
 .arch-box span{font-size:12.5px;color:var(--muted)}
+/* modal popup prompt */
+.modal-backdrop{position:fixed;inset:0;background:rgba(22,21,15,.65);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
+.modal-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:650px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,.2);overflow:hidden}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-body{padding:20px}
+.modal-foot{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--bg);border-top:1px solid var(--line)}
 `;
 
 function injectStyles(){

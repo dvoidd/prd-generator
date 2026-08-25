@@ -146,3 +146,90 @@ async function call9Router(promptText, endpoint, model, apiKey){
   content = content.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
   return JSON.parse(content);
 }
+
+function buildMetaPrompt(tasks){
+  return `Bertindaklah sebagai Senior Software Architect & Lead Product Manager.
+Saya ingin membangun sebuah software dengan rincian kebutuhan dan daftar task fitur sebagai berikut:
+
+DAFTAR TASK / FITUR:
+${tasks.map((t, i) => `${i + 1}. ${t}`).join('\n')}
+
+Tolong buatkan dokumen teknis lengkap yang terdiri dari:
+1. Product Requirements Document (PRD):
+   - Project Overview & Background
+   - Problem Statement
+   - Primary Goals & Non-Goals
+   - User Personas & Detailed User Stories (dengan kriteria acceptance)
+   - Scope & Functional Requirements
+2. System Flow & Sequence:
+   - Alur proses dari awal (Auth / Onboarding) hingga transaksi & notifikasi
+   - Diagram alur logika bisnis
+3. Rekomendasi Arsitektur Software:
+   - Frontend, Backend, Database, dan Third-party Service
+   - Skema API & Data Model inti
+4. Project Roadmap & Milestones (Sprint breakdown)`;
+}
+
+function createPromptModal(){
+  const tasks = getTasks();
+  if(tasks.length === 0){
+    alert('Masukkan minimal satu task dulu ya untuk membuat prompt.');
+    return;
+  }
+  
+  injectStyles();
+  const promptText = buildMetaPrompt(tasks);
+  
+  let modal = document.getElementById('promptModal');
+  if(!modal){
+    modal = document.createElement('div');
+    modal.id = 'promptModal';
+    modal.className = 'modal-backdrop';
+    modal.innerHTML = `
+      <div class="modal-card">
+        <div class="modal-head">
+          <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px">
+            <span>⚡ Ready-to-Use AI Prompt</span>
+          </div>
+          <button class="ghost" onclick="closePromptModal()" style="padding:4px 10px;font-size:12px">✕ Tutup</button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px">
+            Prompt ini siap kamu copy-paste langsung ke ChatGPT, Claude, Gemini, atau Hermes Agent untuk menghasilkan PRD mendalam:
+          </p>
+          <textarea id="promptContent" readonly style="min-height:220px;font-size:12.5px;background:var(--bg)"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button class="primary" id="copyPromptBtn" onclick="copyPromptText()">📋 Salin Prompt</button>
+          <span id="copyPromptToast" class="mono" style="font-size:12px;color:var(--accent);display:none">Tersalin ke clipboard! ✓</span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+  
+  document.getElementById('promptContent').value = promptText;
+  modal.style.display = 'flex';
+}
+
+function closePromptModal(){
+  const modal = document.getElementById('promptModal');
+  if(modal) modal.style.display = 'none';
+}
+
+function copyPromptText(){
+  const area = document.getElementById('promptContent');
+  area.select();
+  navigator.clipboard.writeText(area.value).then(() => {
+    const toast = document.getElementById('copyPromptToast');
+    const btn = document.getElementById('copyPromptBtn');
+    toast.style.display = 'inline';
+    btn.textContent = '✓ Tersalin!';
+    setTimeout(() => {
+      toast.style.display = 'none';
+      btn.textContent = '📋 Salin Prompt';
+    }, 2500);
+  }).catch(() => {
+    alert('Gagal menyalin otomatis, silakan copy manual.');
+  });
+}
