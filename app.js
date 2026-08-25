@@ -89,8 +89,13 @@ function toggleAiMode(){
 }
 
 async function call9Router(promptText){
-  // Direct internal API call to our integrated server backend
-  const res = await fetch('/api/generate', {
+  // Cek apakah sedang berjalan di GitHub Pages atau domain publik lain
+  let apiUrl = '/api/generate';
+  if (window.location.hostname.includes('github.io')) {
+    apiUrl = 'https://register-edwards-managing-helicopter.trycloudflare.com/api/generate';
+  }
+
+  const res = await fetch(apiUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
