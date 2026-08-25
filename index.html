@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PRD Forge — Task list to PRD, Diagram & Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f3ef; --surface:#fffefb; --ink:#16150f; --muted:#6d6a5e;
+  --line:#dedbd0; --accent:#1c6b3c; --accent-soft:#e5f0e8; --amber:#b45309;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Space Grotesk',sans-serif; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+header{border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:20}
+.hd-in{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1080px;margin:auto}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.4px;display:flex;gap:10px;align-items:center}
+.brand .dot{width:10px;height:10px;background:var(--accent);border-radius:2px;display:inline-block}
+.brand small{font-family:'JetBrains Mono',monospace;font-weight:400;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-left:4px}
+
+main{padding:48px 0 96px}
+.intro{max-width:640px;margin-bottom:40px}
+.intro h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.2px;line-height:1.08;font-weight:700}
+.intro h1 em{font-style:normal;color:var(--accent)}
+.intro p{color:var(--muted);margin-top:12px;font-size:15.5px;max-width:520px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:13px;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:500}
+.count-pill{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:99px}
+
+.task-zone{padding:20px}
+textarea{
+  width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);padding:14px 16px;font-family:'JetBrains Mono',monospace;
+  font-size:13.5px;line-height:1.7;color:var(--ink);resize:vertical;
+}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(28,107,60,.12)}
+.hint{font-size:12px;color:var(--muted);margin-top:10px;font-family:'JetBrains Mono',monospace}
+.actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+button.primary{
+  background:var(--ink);color:var(--surface);border:none;border-radius:10px;
+  padding:12px 22px;font-family:'Space Grotesk';font-weight:500;font-size:14px;cursor:pointer;
+  transition:.2s;
+}
+button.primary:hover{background:var(--accent)}
+button.ghost{
+  background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;
+  padding:12px 18px;font-size:13px;cursor:pointer;font-family:'Space Grotesk';
+}
+button.ghost:hover{border-color:var(--ink);color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-in">
+    <div class="brand"><span class="dot"></span>PRD Forge <small>/ task → prd</small></div>
+    <span class="mono" style="font-size:11px;color:var(--muted)">v0.1 · local</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Masukkan daftar task-mu.<br/>Saya susun jadi <em>PRD lengkap.</em></h1>
+    <p>Tulis uraian fitur atau software yang mau dibangun — satu baris satu poin. PRD Forge menyusunnya menjadi dokumen PRD terstruktur beserta diagram flow dan arsitektur.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>01 — Input Task</h2>
+      <span class="count-pill" id="taskCount">0 task</span>
+    </div>
+    <div class="task-zone">
+      <textarea id="taskInput" placeholder="Contoh:
+- Login dengan email & Google
+- Dashboard menampilkan ringkasan penjualan harian
+- Export laporan ke PDF
+- Notifikasi WhatsApp saat order baru"></textarea>
+      <p class="hint">// satu baris = satu task. Kosongkan baris diabaikan.</p>
+      <div class="actions">
+        <button class="primary" onclick="generate()">Susun PRD →</button>
+        <button class="ghost" onclick="loadExample()">Isi contoh</button>
+        <button class="ghost" onclick="reset()">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="output" style="display:none;margin-top:36px"></section>
+</main>
+
+<script src="app.js"></script>
+<script src="render.js"></script>
+</body>
+</html>
