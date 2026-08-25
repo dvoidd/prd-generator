@@ -116,8 +116,32 @@ async function call9Router(promptText, endpoint, model, apiKey){
     throw new Error(`9router Error (${res.status}): ${errText}`);
   }
   
-  const data = await res.json();
-  let content = data.choices[0].message.content.trim();
+  const rawText = await res.text();
+  let content = '';
+
+  // Handle SSE streaming response from 9router proxy if returned
+  if (rawText.includes('data:')) {
+    const lines = rawText.split('\n');
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('data:') && !trimmed.includes('[DONE]')) {
+        try {
+          const jsonChunk = JSON.parse(trimmed.slice(5).trim());
+          const delta = jsonChunk.choices?.[0]?.delta?.content || jsonChunk.choices?.[0]?.message?.content || '';
+          content += delta;
+        } catch (e) {}
+      }
+    }
+  } else {
+    try {
+      const data = JSON.parse(rawText);
+      content = data.choices?.[0]?.message?.content || data.choices?.[0]?.delta?.content || '';
+    } catch(e) {
+      content = rawText;
+    }
+  }
+
+  content = content.trim();
   // strip markdown codeblock if any
   content = content.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
   return JSON.parse(content);
