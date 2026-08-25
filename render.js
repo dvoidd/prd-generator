@@ -47,12 +47,129 @@ function section(num, title, bodyHtml){
   </div>`;
 }
 
-function generate(){
+async function generate(){
   const tasks = getTasks();
   const out = document.getElementById('output');
+  const btn = document.getElementById('btnGen');
+  const isAi = document.getElementById('useAiCheck').checked;
+
   if(tasks.length===0){ alert('Masukkan minimal satu task dulu ya.'); return; }
   injectStyles();
 
+  if(isAi){
+    btn.textContent = '⏳ Mengolah dengan AI...';
+    btn.disabled = true;
+    
+    const endpoint = document.getElementById('aiEndpoint').value;
+    const model = document.getElementById('aiModel').value;
+    const apiKey = document.getElementById('aiKey').value;
+    
+    const prompt = `Berikut adalah daftar task/fitur software:\n${tasks.map(t=>"- "+t).join("\n")}\n\nBuatlah dokumen PRD lengkap dalam format JSON dengan skema persis seperti ini:
+{
+  "projectName": "Nama Proyek",
+  "problemStatement": "Penjelasan masalah yang diselesaikan...",
+  "goals": ["Goal 1", "Goal 2"],
+  "nonGoals": ["Non goal 1", "Non goal 2"],
+  "userStories": [
+    {"role": "user/admin/system", "story": "Sebagai...", "priority": "Must / Nice"}
+  ],
+  "flowSteps": [
+    {"layerName": "Layer 1 · Auth / Core / dll", "summary": "Deskripsi singkat alur", "details": ["Langkah A", "Langkah B"]}
+  ],
+  "architecture": [
+    {"component": "Nama Komponen", "desc": "Penjelasan fungsi"}
+  ],
+  "milestones": [
+    {"phase": "Sprint 1-2", "focus": "Penjelasan fokus"}
+  ],
+  "metrics": ["Metrik 1", "Metrik 2"]
+}`;
+
+    try {
+      const aiData = await call9Router(prompt, endpoint, model, apiKey);
+      const today = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+      
+      let html = '';
+      // 02 Overview
+      html += section('02', 'Overview & Meta (AI Powered)', `
+        <div class="meta-grid">
+          <div class="meta-item"><div class="k">Nama Proyek</div><div class="v">${esc(aiData.projectName || 'Software Platform')}</div></div>
+          <div class="meta-item"><div class="k">Tanggal</div><div class="v">${today}</div></div>
+          <div class="meta-item"><div class="k">Jumlah Fitur</div><div class="v">${tasks.length} fitur</div></div>
+          <div class="meta-item"><div class="k">AI Engine</div><div class="v">${esc(model)}</div></div>
+        </div>
+        <h3>Problem Statement</h3>
+        <p>${esc(aiData.problemStatement || '')}</p>
+        <h3>Goals</h3>
+        <ul>${(aiData.goals || []).map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
+        <h3>Non-Goals (v1)</h3>
+        <ul>${(aiData.nonGoals || []).map(ng=>`<li>${esc(ng)}</li>`).join('')}</ul>
+      `);
+
+      // 03 Stories
+      html += section('03', 'User Stories', `
+        <table class="stories">
+          <tr><th>#</th><th>Sebagai</th><th>Saya ingin</th><th>Prioritas</th></tr>
+          ${(aiData.userStories || []).map((s,i)=>`<tr>
+            <td class="mono">US-${String(i+1).padStart(2,'0')}</td>
+            <td><span class="badge${s.role==='admin'?' mst':''}">${esc(s.role)}</span></td>
+            <td>${esc(s.story)}</td>
+            <td><span class="badge ${s.priority.toLowerCase().includes('must')?'mst':''}">${esc(s.priority)}</span></td>
+          </tr>`).join('')}
+        </table>
+      `);
+
+      // 04 Flow
+      html += section('04', 'Flow Sistem & Sequence', `
+        <div class="flow">
+          ${(aiData.flowSteps || []).map((f,i)=>`
+            <div class="fnode">
+              <div class="fl">${esc(f.layerName)}</div>
+              <div class="ft">${esc(f.summary)}</div>
+              <ul>${(f.details || []).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+            </div>
+            ${i < (aiData.flowSteps.length - 1) ? '<div class="farrow"></div>' : ''}
+          `).join('')}
+        </div>
+      `);
+
+      // 05 Architecture
+      html += section('05', 'Arsitektur Komponen', `
+        <div class="arch-row">
+          ${(aiData.architecture || []).map(a=>`
+            <div class="arch-box">
+              <b>${esc(a.component)}</b>
+              <span>${esc(a.desc)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `);
+
+      // 06 Milestones & Metrics
+      html += section('06', 'Milestones & Success Metrics', `
+        <h3>Milestones</h3>
+        <ul>
+          ${(aiData.milestones || []).map(m=>`<li><b>${esc(m.phase)}:</b> ${esc(m.focus)}</li>`).join('')}
+        </ul>
+        <h3>Success Metrics</h3>
+        <ul>
+          ${(aiData.metrics || []).map(me=>`<li>${esc(me)}</li>`).join('')}
+        </ul>
+      `);
+
+      out.innerHTML = html;
+      out.style.display = 'block';
+      out.scrollIntoView({behavior:'smooth'});
+    } catch(err) {
+      alert('Gagal mengambil data dari 9router AI: ' + err.message + '\n\nPastikan 9router aktif di port yang sesuai.');
+    } finally {
+      btn.textContent = 'Susun PRD →';
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  // --- Fallback Template Offline/Lokal ---
   const today = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
   const stories = userStories(tasks);
   const flow = flowNodes(tasks);

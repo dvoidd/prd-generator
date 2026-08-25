@@ -77,7 +77,10 @@ button.ghost:hover{border-color:var(--ink);color:var(--ink)}
   <section class="panel">
     <div class="panel-head">
       <h2>01 — Input Task</h2>
-      <span class="count-pill" id="taskCount">0 task</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="count-pill" id="aiModeIndicator">AI: OFF (Template)</span>
+        <span class="count-pill" id="taskCount">0 task</span>
+      </div>
     </div>
     <div class="task-zone">
       <textarea id="taskInput" placeholder="Contoh:
@@ -85,9 +88,36 @@ button.ghost:hover{border-color:var(--ink);color:var(--ink)}
 - Dashboard menampilkan ringkasan penjualan harian
 - Export laporan ke PDF
 - Notifikasi WhatsApp saat order baru"></textarea>
+      
+      <!-- AI Settings Drawer -->
+      <div style="margin-top:14px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleAiSettings()">
+          <span class="mono" style="font-size:12px;font-weight:700">⚙️ AI Connection (9router Proxy)</span>
+          <span class="mono" style="font-size:11px;color:var(--muted)" id="aiToggleText">Tampilkan ▼</span>
+        </div>
+        <div id="aiSettingsBody" style="display:none;margin-top:10px;display:none;flex-direction:column;gap:8px">
+          <div>
+            <label class="mono" style="font-size:11px;color:var(--muted);display:block;margin-bottom:2px">Endpoint 9router</label>
+            <input type="text" id="aiEndpoint" value="http://localhost:20128/v1" style="width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-family:'JetBrains Mono';font-size:12px;background:var(--surface)">
+          </div>
+          <div>
+            <label class="mono" style="font-size:11px;color:var(--muted);display:block;margin-bottom:2px">Model</label>
+            <input type="text" id="aiModel" value="ag/gemini-3.7-flash-high" style="width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-family:'JetBrains Mono';font-size:12px;background:var(--surface)">
+          </div>
+          <div>
+            <label class="mono" style="font-size:11px;color:var(--muted);display:block;margin-bottom:2px">API Key (Opsional / jika ada auth)</label>
+            <input type="password" id="aiKey" placeholder="sk-..." style="width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-family:'JetBrains Mono';font-size:12px;background:var(--surface)">
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:4px">
+            <input type="checkbox" id="useAiCheck" onchange="toggleAiMode()">
+            <label for="useAiCheck" style="font-size:12.5px;cursor:pointer">Gunakan AI untuk Menghasilkan PRD yang Mendalam</label>
+          </div>
+        </div>
+      </div>
+
       <p class="hint">// satu baris = satu task. Kosongkan baris diabaikan.</p>
       <div class="actions">
-        <button class="primary" onclick="generate()">Susun PRD →</button>
+        <button class="primary" id="btnGen" onclick="generate()">Susun PRD →</button>
         <button class="ghost" onclick="loadExample()">Isi contoh</button>
         <button class="ghost" onclick="reset()">Reset</button>
       </div>

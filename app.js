@@ -61,3 +61,64 @@ function flowNodes(tasks){
 }
 
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function toggleAiSettings(){
+  const body = document.getElementById('aiSettingsBody');
+  const txt = document.getElementById('aiToggleText');
+  if(body.style.display==='none' || body.style.display===''){
+    body.style.display='flex';
+    txt.textContent='Sembunyikan ▲';
+  } else {
+    body.style.display='none';
+    txt.textContent='Tampilkan ▼';
+  }
+}
+
+function toggleAiMode(){
+  const isAi = document.getElementById('useAiCheck').checked;
+  const ind = document.getElementById('aiModeIndicator');
+  if(isAi){
+    ind.textContent='AI: ON (9router)';
+    ind.style.background='#dcfce7';
+    ind.style.color='#166534';
+  } else {
+    ind.textContent='AI: OFF (Template)';
+    ind.style.background='var(--accent-soft)';
+    ind.style.color='var(--accent)';
+  }
+}
+
+async function call9Router(promptText, endpoint, model, apiKey){
+  const res = await fetch(`${endpoint.replace(/\/+$/,'')}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(apiKey ? {'Authorization': `Bearer ${apiKey}`} : {})
+    },
+    body: JSON.stringify({
+      model: model || 'ag/gemini-3.7-flash-high',
+      messages: [
+        {
+          role: 'system',
+          content: 'Kamu adalah Software Product Architect senior. Tugasmu menyusun Product Requirement Document (PRD) yang sangat terstruktur, profesional, dan komprehensif dari daftar task/fitur yang diberikan. Jawablah langsung dalam format JSON valid tanpa formatting markdown ```json.'
+        },
+        {
+          role: 'user',
+          content: promptText
+        }
+      ],
+      max_tokens: 4096
+    })
+  });
+  
+  if(!res.ok){
+    const errText = await res.text();
+    throw new Error(`9router Error (${res.status}): ${errText}`);
+  }
+  
+  const data = await res.json();
+  let content = data.choices[0].message.content.trim();
+  // strip markdown codeblock if any
+  content = content.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
+  return JSON.parse(content);
+}
