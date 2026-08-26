@@ -92,7 +92,7 @@ async function call9Router(promptText){
   // Cek apakah sedang berjalan di GitHub Pages atau domain publik lain
   let apiUrl = '/api/generate';
   if (window.location.hostname.includes('github.io')) {
-    apiUrl = 'https://isolation-subscriptions-homeless-misc.trycloudflare.com/api/generate';
+    apiUrl = 'https://add-ideal-hook-special.trycloudflare.com/api/generate';
   }
 
   const res = await fetch(apiUrl, {
