@@ -92,7 +92,7 @@ async function call9Router(promptText){
   // Cek apakah sedang berjalan di GitHub Pages atau domain publik lain
   let apiUrl = '/api/generate';
   if (window.location.hostname.includes('github.io')) {
-    apiUrl = 'https://interesting-wales-regarded-banana.trycloudflare.com/api/generate';
+    apiUrl = 'https://hotels-joshua-lincoln-assembly.trycloudflare.com/api/generate';
   }
 
   const res = await fetch(apiUrl, {
